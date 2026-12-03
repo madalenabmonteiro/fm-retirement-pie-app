@@ -61,13 +61,32 @@ SNAPSHOT_DIR = Path(__file__).parent / "data"
 # --------------------------------------------------------------------------------------
 # Data (sections 3, 4 and 6 of the notebook)
 # --------------------------------------------------------------------------------------
-def download_prices() -> pd.DataFrame:
+def download_prices(retries: int = 3) -> pd.DataFrame:
+    """Same call as the notebook (auto_adjust=True, Close), done ticker by ticker with retries
+    so that one failed Yahoo request does not leave a column empty."""
+    import time
+
     import yfinance as yf
 
-    prices = yf.download(list(TICKERS.values()) + list(BENCHMARKS.values()),
-                         start=DOWNLOAD_START, end=END, auto_adjust=True, progress=False)["Close"]
-    if prices is None or prices.empty or prices.dropna(how="all").shape[0] < 100:
-        raise RuntimeError("Yahoo Finance returned no data")
+    cols = {}
+    for ticker in list(TICKERS.values()) + list(BENCHMARKS.values()):
+        for attempt in range(retries):
+            try:
+                data = yf.download(ticker, start=DOWNLOAD_START, end=END, auto_adjust=True,
+                                   progress=False)["Close"]
+                if isinstance(data, pd.DataFrame):
+                    data = data.iloc[:, 0]
+                data = data.dropna()
+                if len(data) > 100:
+                    cols[ticker] = data
+                    break
+            except Exception:
+                pass
+            time.sleep(2 * (attempt + 1))
+        if ticker not in cols:
+            raise RuntimeError(f"Yahoo Finance returned no data for {ticker}")
+    prices = pd.DataFrame(cols).sort_index()
+    prices.columns.name = "Ticker"
     return prices
 
 
@@ -82,6 +101,10 @@ def download_rate() -> pd.Series:
 def load_snapshot() -> tuple[pd.DataFrame, pd.Series]:
     prices = pd.read_csv(SNAPSHOT_DIR / "prices.csv", index_col=0, parse_dates=True)
     rate = pd.read_csv(SNAPSHOT_DIR / "rate.csv", index_col=0, parse_dates=True).iloc[:, 0]
+    missing = [t for t in list(TICKERS.values()) + list(BENCHMARKS.values())
+               if t not in prices or prices[t].notna().sum() < 100]
+    if missing:
+        raise RuntimeError(f"Snapshot incomplete: {missing}")
     return prices, rate
 
 
