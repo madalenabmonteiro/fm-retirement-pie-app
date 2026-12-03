@@ -57,8 +57,10 @@ st.markdown(f"""
   .hicon {{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
             font-weight:800; font-size:.72rem; color:white; flex-shrink:0; }}
   .hname {{ font-weight:700; font-size:.95rem; }}
-  .hsub {{ color:{MUTED}; font-size:.75rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:260px; }}
-  .hright {{ margin-left:auto; text-align:right; }}
+  .hsub {{ color:{MUTED}; font-size:.75rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }}
+  .hleft {{ flex:1 1 auto; min-width:120px; overflow:hidden; }}
+  .hname {{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+  .hright {{ margin-left:auto; text-align:right; flex-shrink:0; }}
   .hval {{ font-weight:700; font-size:.95rem; }}
   .bar {{ height:6px; border-radius:6px; background:#222B37; margin-top:.35rem; overflow:hidden; }}
   .bar > div {{ height:100%; border-radius:6px; }}
@@ -315,10 +317,10 @@ with right:
         rows.append(f"""
         <div class="holding">
           <div class="hicon" style="background:{color}">{info['ticker']}</div>
-          <div style="min-width:0">
+          <div class="hleft">
             <div class="hname">{info['short']}</div>
             <div class="hsub">{info['ticker']} · {info['yahoo']} · TER {info['ter']:.2%}</div>
-            <div class="bar" style="width:150px"><div style="width:{w_now[i]*100:.1f}%;background:{color}"></div></div>
+            <div class="bar" style="width:100%;max-width:150px"><div style="width:{w_now[i]*100:.1f}%;background:{color}"></div></div>
           </div>
           <div class="hright">
             <div class="hval">{eur(final_value * w_now[i])}</div>

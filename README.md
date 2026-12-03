@@ -15,8 +15,8 @@ A Trading 212–style app around our prospectus strategy: a moderately conservat
 Rebalanced to target at the close of the last trading day of each quarter, 0.10% cost on the amount traded.
 Benchmarks: Vanguard LifeStrategy 40% (`V40A.DE`, primary) and 60% Equity (`V60A.DE`).
 
-**Live app:** _add the Streamlit URL here_
-**Notebook:** _add the Colab link here_
+**Live app:** https://fm-retirement-pie-group-m.streamlit.app/
+**Notebook:** https://colab.research.google.com/drive/1Ke7ykorFfWBU_sMwUEHUO0Xzu7BA_1sk
 
 ## What the user can change
 - Asset allocation (equity / bonds / cash, or presets)
@@ -44,8 +44,8 @@ If Yahoo Finance rate-limits the server, the app falls back to a snapshot in `da
 
 ## Run locally
 ```bash
-git clone <this repo>
-cd <repo>
+git clone https://github.com/madalenabmonteiro/fm-retirement-pie-app
+cd fm-retirement-pie-app
 pip install -r requirements.txt
 streamlit run app.py
 ```
